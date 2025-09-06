@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Budgeting - PFMS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+  <!-- Navbar -->
+  <header class="bg-indigo-600 text-white shadow-md">
+    <nav class="container mx-auto flex flex-wrap justify-between items-center p-4">
+      <div class="text-lg font-bold">PFMS</div>
+      <ul class="flex flex-wrap gap-4 text-sm">
+        <li><a href="index.html" class="hover:underline">Home</a></li>
+        <li><a href="about.html" class="hover:underline">About Us</a></li>
+        <li><a href="budgeting.html" class="underline font-semibold">Budgeting</a></li>
+        <li><a href="expenses.html" class="hover:underline">Track Expenses</a></li>
+        <li><a href="goals.html" class="hover:underline">Financial Goals</a></li>
+        <li><a href="savings.html" class="hover:underline">Savings & Investments</a></li>
+        <li><a href="debts.html" class="hover:underline">Debt Management</a></li>
+        <li><a href="bills.html" class="hover:underline">Bill Payments</a></li>
+        <li><a href="graphs.html" class="hover:underline">Graphs & Reports</a></li>
+        <li><a href="contact.html" class="hover:underline">Contact Us</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- Main Section -->
+  <section class="container mx-auto px-4 py-10">
+    <div class="bg-white rounded-xl shadow-md p-6">
+      <h1 class="text-2xl font-bold mb-2 text-indigo-600">Create and Manage Your Budget</h1>
+      <p class="mb-6 text-gray-600">Set your monthly budgets by category and track them easily.</p>
+
+      <!-- Status Alert -->
+      <div id="statusAlert" class="hidden mb-4 p-3 rounded"></div>
+
+      <!-- Form -->
+      <form id="budgetForm" class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+        <div>
+          <label for="category" class="block text-sm font-medium">Category</label>
+          <input type="text" id="category" placeholder="e.g. Groceries" required
+                 class="mt-1 w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label for="amount" class="block text-sm font-medium">Amount</label>
+          <input type="number" id="amount" placeholder="e.g. 500" required
+                 class="mt-1 w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div class="flex items-end">
+          <button type="submit"
+                  class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2 px-4 rounded-lg">
+            Create Budget
+          </button>
+          <input type="hidden" id="editBudgetId" value="">
+        </div>
+      </form>
+
+      <!-- Budget Table -->
+      <div>
+        <h2 class="text-xl font-semibold mb-4">Your Budgets</h2>
+        <table class="min-w-full table-auto border border-gray-300 rounded-lg overflow-hidden">
+          <thead class="bg-indigo-100">
+            <tr>
+              <th class="px-4 py-2 text-left">Category</th>
+              <th class="px-4 py-2 text-left">Amount</th>
+              <th class="px-4 py-2">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="budgetList" class="bg-white">
+            <!-- Items will be inserted here -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bg-indigo-600 text-white text-center py-4 mt-10">
+    &copy; 2025 PFMS - All rights reserved.
+  </footer>
+
+  <!-- JS -->
+  <script>
+    const API_URL = 'http://localhost:3000/api/pfms';
+    const budgetForm = document.getElementById('budgetForm');
+    const categoryInput = document.getElementById('category');
+    const amountInput = document.getElementById('amount');
+    const budgetList = document.getElementById('budgetList');
+    const editBudgetId = document.getElementById('editBudgetId');
+    const statusAlert = document.getElementById('statusAlert');
+
+    // Show status message
+    function showStatus(message, isError = false) {
+      statusAlert.textContent = message;
+      statusAlert.className = isError 
+        ? 'block mb-4 p-3 rounded bg-red-100 text-red-700' 
+        : 'block mb-4 p-3 rounded bg-green-100 text-green-700';
+      
+      setTimeout(() => {
+        statusAlert.className = 'hidden mb-4 p-3 rounded';
+      }, 3000);
+    }
+
+    // Load budgets when page loads
+    window.addEventListener('DOMContentLoaded', loadBudgets);
+
+    async function loadBudgets() {
+      try {
+        const response = await fetch(`${API_URL}/budgets`);
+        if (!response.ok) {
+          throw new Error('Failed to load budgets');
+        }
+        
+        const budgets = await response.json();
+        budgetList.innerHTML = '';
+        
+        budgets.forEach(budget => {
+          addBudgetToTable(budget);
+        });
+      } catch (error) {
+        showStatus(`Error loading budgets: ${error.message}`, true);
+      }
+    }
+
+    function addBudgetToTable(budget) {
+      const row = document.createElement('tr');
+      row.className = "border-t border-gray-200";
+      row.dataset.id = budget._id;
+      row.innerHTML = `
+        <td class="px-4 py-2">${budget.category}</td>
+        <td class="px-4 py-2">$${parseFloat(budget.amount).toFixed(2)}</td>
+        <td class="px-4 py-2 text-center">
+          <button onclick="editBudget('${budget._id}')" class="text-blue-500 hover:underline mr-3">Edit</button>
+          <button onclick="deleteBudget('${budget._id}')" class="text-red-500 hover:underline">Delete</button>
+        </td>
+      `;
+      budgetList.appendChild(row);
+    }
+
+    async function createBudget(event) {
+      event.preventDefault();
+
+      const category = categoryInput.value.trim();
+      const amount = parseFloat(amountInput.value);
+
+      if (!category || isNaN(amount)) {
+        showStatus('Please enter valid category and amount', true);
+        return;
+      }
+
+      const budgetData = {
+        category: category,
+        amount: amount
+      };
+
+      try {
+        // If editing, update existing budget
+        if (editBudgetId.value) {
+          const response = await fetch(`${API_URL}/budgets/${editBudgetId.value}`, {
+            method: 'PUT',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(budgetData)
+          });
+
+          if (!response.ok) {
+            throw new Error('Failed to update budget');
+          }
+
+          showStatus('Budget updated successfully!');
+          editBudgetId.value = '';
+        } 
+        // Otherwise create new budget
+        else {
+          const response = await fetch(`${API_URL}/budgets`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(budgetData)
+          });
+
+          if (!response.ok) {
+            throw new Error('Failed to create budget');
+          }
+
+          const budget = await response.json();
+          addBudgetToTable(budget);
+          showStatus('Budget created successfully!');
+        }
+
+        // Reset form
+        budgetForm.reset();
+      } catch (error) {
+        showStatus(`Error: ${error.message}`, true);
+      }
+    }
+
+    async function editBudget(id) {
+      try {
+        // Find the budget in the DOM
+        const row = document.querySelector(`tr[data-id="${id}"]`);
+        if (row) {
+          const category = row.cells[0].textContent;
+          const amount = row.cells[1].textContent.replace('$', '');
+
+          categoryInput.value = category;
+          amountInput.value = amount;
+          editBudgetId.value = id;
+        }
+      } catch (error) {
+        showStatus(`Error editing budget: ${error.message}`, true);
+      }
+    }
+
+    async function deleteBudget(id) {
+      if (confirm('Are you sure you want to delete this budget?')) {
+        try {
+          const response = await fetch(`${API_URL}/budgets/${id}`, {
+            method: 'DELETE'
+          });
+
+          if (!response.ok) {
+            throw new Error('Failed to delete budget');
+          }
+
+          // Remove from DOM
+          const row = document.querySelector(`tr[data-id="${id}"]`);
+          if (row) {
+            row.remove();
+          }
+          
+          showStatus('Budget deleted successfully!');
+        } catch (error) {
+          showStatus(`Error deleting budget: ${error.message}`, true);
+        }
+      }
+    }
+
+    budgetForm.addEventListener('submit', createBudget);
+    app.put('/api/pfms/budgets/:id', async (req, res) => {
+  try {
+    const budget = await Budget.findByIdAndUpdate(
+      req.params.id, 
+      req.body,
+      { new: true }
+    );
+    if (!budget) return res.status(404).send('Budget not found');
+    res.send(budget);
+  } catch (error) {
+    res.status(400).send({ error: error.message });
+  }
+});
+
+app.delete('/api/pfms/budgets/:id', async (req, res) => {
+  try {
+    const budget = await Budget.findByIdAndDelete(req.params.id);
+    if (!budget) return res.status(404).send('Budget not found');
+    res.send({ message: 'Budget deleted successfully' });
+  } catch (error) {
+    res.status(400).send({ error: error.message });
+  }
+});
+  </script>
+</body>
+</html>

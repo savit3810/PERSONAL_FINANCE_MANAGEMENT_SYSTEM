@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Us - PFMS</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f6f9;
+        }
+
+        header {
+            background-color: #007BFF;
+            color: white;
+            padding: 15px 0;
+        }
+
+        header nav ul {
+            list-style: none;
+            text-align: center;
+        }
+
+        header nav ul li {
+            display: inline-block;
+            margin: 0 15px;
+        }
+
+        header nav ul li a {
+            color: white;
+            text-decoration: none;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .contact-us {
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .contact-us h1 {
+            text-align: center;
+            color: #007BFF;
+            font-size: 2rem;
+        }
+
+        .contact-us p {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .contact-us form {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .contact-us label {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .contact-us input, .contact-us textarea {
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+
+        .contact-us button {
+            padding: 10px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .contact-us button:hover {
+            background-color: #218838;
+        }
+
+        .social-icons {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .social-icons a {
+            margin: 0 10px;
+            font-size: 24px;
+            color: #007BFF;
+            transition: color 0.3s;
+        }
+
+        .social-icons a:hover {
+            color: #0056b3;
+        }
+
+        #successMessage {
+            text-align: center;
+            font-size: 1.2rem;
+            color: #28a745;
+            display: none;
+        }
+
+        /* Google Map Section */
+        .map {
+            margin-top: 30px;
+            text-align: center;
+        }
+
+        iframe {
+            border: 0;
+            width: 100%;
+            height: 400px;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navigation Bar -->
+    <header>
+        <nav>
+            <ul>
+                <li><a href="index.html">Home</a></li>
+                <li><a href="about.html">About Us</a></li>
+                <li><a href="budgeting.html">Budgeting</a></li>
+                <li><a href="expenses.html">Track Expenses</a></li>
+                <li><a href="goals.html">Financial Goals</a></li>
+                <li><a href="savings.html">Savings & Investments</a></li>
+                <li><a href="debts.html">Debt Management</a></li>
+                <li><a href="bills.html">Bill Payments</a></li>
+                <li><a href="graphs.html">Graphs & Reports</a></li>
+                <li><a href="contact.html">Contact Us</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Contact Us Section -->
+    <section class="contact-us">
+        <h1>Contact Us</h1>
+        <p>If you have any questions or feedback, feel free to reach out to us!</p>
+
+        <!-- Contact Form -->
+        <form id="contactForm">
+            <label for="name">Your Name:</label>
+            <input type="text" id="name" name="name" placeholder="Enter your full name" required>
+
+            <label for="email">Your Email:</label>
+            <input type="email" id="email" name="email" placeholder="Enter your email address" required>
+
+            <label for="message">Your Message:</label>
+            <textarea id="message" name="message" placeholder="Write your message here..." rows="4" required></textarea>
+
+            <button type="submit">Send Message</button>
+        </form>
+
+        <!-- Success Message (Initially Hidden) -->
+        <div id="successMessage">
+            <p>Thank you for contacting us! We will get back to you soon.</p>
+        </div>
+
+        <!-- Social Media Links -->
+        <div class="social-icons">
+            <a href="https://facebook.com" target="_blank" title="Facebook"><i class="fab fa-facebook"></i></a>
+            <a href="https://twitter.com" target="_blank" title="Twitter"><i class="fab fa-twitter"></i></a>
+            <a href="https://instagram.com" target="_blank" title="Instagram"><i class="fab fa-instagram"></i></a>
+            <a href="https://linkedin.com" target="_blank" title="LinkedIn"><i class="fab fa-linkedin"></i></a>
+        </div>
+
+        <!-- Google Map Section -->
+        <div class="map">
+            <h2>Our Location</h2>
+            <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d387190.2799142634!2d-74.2598676602276!3d40.697670064828346!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zNDPCsDU3JzEwLjQiTiA3NMKwMTcnNTAuMSJXgJY5KmG2hnV1g!5e0!3m2!1sen!2sus!4v1546956240983" allowfullscreen></iframe>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2025 PFMS - Personal Finance Management System. All rights reserved.</p>
+    </footer>
+
+    <script>
+        const contactForm = document.getElementById('contactForm');
+        const successMessage = document.getElementById('successMessage');
+
+        // Form submission handler
+        contactForm.addEventListener('submit', function(event) {
+            event.preventDefault();  // Prevent the default form submission
+
+            // Get form values
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            const message = document.getElementById('message').value;
+
+            // Normally, you'd send this data to a server. For now, let's show a success message.
+            console.log(`Message from ${name} (${email}): ${message}`);
+
+            // Display success message and reset the form
+            successMessage.style.display = 'block';
+            contactForm.reset();  // Reset form fields
+        });
+    </script>
+</body>
+</html>

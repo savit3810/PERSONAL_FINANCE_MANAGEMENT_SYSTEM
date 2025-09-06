@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Graphs & Reports - PFMS</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <header>
+        <nav>
+            <ul>
+                <li><a href="index.html">Home</a></li>
+                <li><a href="about.html">About Us</a></li>
+                <li><a href="budgeting.html">Budgeting</a></li>
+                <li><a href="expenses.html">Track Expenses</a></li>
+                <li><a href="goals.html">Financial Goals</a></li>
+                <li><a href="savings.html">Savings & Investments</a></li>
+                <li><a href="debts.html">Debt Management</a></li>
+                <li><a href="bills.html">Bill Payments</a></li>
+                <li><a href="graphs.html">Graphs & Reports</a></li>
+                <li><a href="contact.html">Contact Us</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Graphs and Reports Section -->
+    <section class="graphs-reports">
+        <h1>Financial Graphs & Reports</h1>
+        <p>Visualize your financial data through reports and charts. Track your savings, investments, debts, and expenses.</p>
+
+        <!-- Bar Chart for Financial Categories -->
+        <canvas id="financialBarChart" width="400" height="200"></canvas>
+
+        <!-- Pie Chart for Expense Distribution -->
+        <h2>Expense Distribution</h2>
+        <canvas id="expensePieChart" width="400" height="200"></canvas>
+
+        <!-- Line Chart for Monthly Income vs Expenses -->
+        <h2>Income vs Expenses (Line Chart)</h2>
+        <canvas id="incomeExpenseLineChart" width="400" height="200"></canvas>
+    </section>
+
+    <footer>
+        <p>&copy; 2025 PFMS - Personal Finance Management System. All rights reserved.</p>
+    </footer>
+
+    <script>
+        // Bar Chart for Financial Categories (Savings, Investments, Debt, Expenses)
+        const ctxBar = document.getElementById('financialBarChart').getContext('2d');
+        const financialBarChart = new Chart(ctxBar, {
+            type: 'bar',
+            data: {
+                labels: ['Savings', 'Investments', 'Debt', 'Expenses'],
+                datasets: [{
+                    label: 'Financial Categories',
+                    data: [5000, 15000, 8000, 12000],
+                    backgroundColor: [
+                        'rgba(0, 123, 255, 0.5)', 
+                        'rgba(40, 167, 69, 0.5)', 
+                        'rgba(220, 53, 69, 0.5)', 
+                        'rgba(255, 193, 7, 0.5)'
+                    ],
+                    borderColor: [
+                        'rgb(0, 123, 255)', 
+                        'rgb(40, 167, 69)', 
+                        'rgb(220, 53, 69)', 
+                        'rgb(255, 193, 7)'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                },
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    },
+                    tooltip: {
+                        enabled: true,
+                        callbacks: {
+                            label: function(tooltipItem) {
+                                return `${tooltipItem.label}: $${tooltipItem.raw}`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Pie Chart for Expense Distribution
+        const ctxPie = document.getElementById('expensePieChart').getContext('2d');
+        const expensePieChart = new Chart(ctxPie, {
+            type: 'pie',
+            data: {
+                labels: ['Rent', 'Utilities', 'Groceries', 'Entertainment'],
+                datasets: [{
+                    label: 'Expense Distribution',
+                    data: [2000, 500, 1200, 800],
+                    backgroundColor: [
+                        'rgba(255, 99, 132, 0.5)', 
+                        'rgba(54, 162, 235, 0.5)', 
+                        'rgba(255, 206, 86, 0.5)', 
+                        'rgba(75, 192, 192, 0.5)'
+                    ],
+                    borderColor: [
+                        'rgb(255, 99, 132)', 
+                        'rgb(54, 162, 235)', 
+                        'rgb(255, 206, 86)', 
+                        'rgb(75, 192, 192)'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    tooltip: {
+                        enabled: true,
+                        callbacks: {
+                            label: function(tooltipItem) {
+                                return `${tooltipItem.label}: $${tooltipItem.raw}`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Line Chart for Monthly Income vs Expenses
+        const ctxLine = document.getElementById('incomeExpenseLineChart').getContext('2d');
+        const incomeExpenseLineChart = new Chart(ctxLine, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                datasets: [{
+                    label: 'Income',
+                    data: [3000, 3200, 3400, 3600, 3800, 4000, 4200, 4400, 4600, 4800, 5000, 5200],
+                    borderColor: 'rgba(75, 192, 192, 1)',
+                    backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                    fill: true,
+                    tension: 0.4
+                },
+                {
+                    label: 'Expenses',
+                    data: [2500, 2600, 2800, 3000, 3200, 3400, 3600, 3800, 4000, 4200, 4400, 4600],
+                    borderColor: 'rgba(255, 99, 132, 1)',
+                    backgroundColor: 'rgba(255, 99, 132, 0.2)',
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                },
+                plugins: {
+                    tooltip: {
+                        enabled: true,
+                        callbacks: {
+                            label: function(tooltipItem) {
+                                return `${tooltipItem.dataset.label}: $${tooltipItem.raw}`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

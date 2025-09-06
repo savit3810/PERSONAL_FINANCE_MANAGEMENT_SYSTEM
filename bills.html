@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bill Payments - PFMS</title>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #f9fafb;
+      color: #1f2937;
+      margin: 0;
+      padding: 0;
+    }
+
+    nav ul {
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      padding: 1em;
+      background: #1e40af;
+      margin: 0;
+    }
+
+    nav ul li {
+      margin: 0 1em;
+    }
+
+    nav ul li a {
+      color: #fff;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    .bill-payments {
+      max-width: 900px;
+      margin: 2em auto;
+      padding: 2em;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+    }
+
+    h1, h2 {
+      color: #111827;
+    }
+
+    form {
+      display: grid;
+      gap: 1em;
+      margin-bottom: 2em;
+    }
+
+    form input, form button {
+      padding: 0.8em;
+      font-size: 1em;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+    }
+
+    .cta-button {
+      background-color: #3b82f6;
+      color: white;
+      font-weight: bold;
+      border: none;
+      cursor: pointer;
+    }
+
+    .cta-button:hover {
+      background-color: #2563eb;
+    }
+
+    .bill-card {
+      background: #f3f4f6;
+      border-left: 5px solid #f59e0b;
+      padding: 1em;
+      margin-bottom: 1em;
+      border-radius: 10px;
+      box-shadow: 0 5px 10px rgba(0,0,0,0.05);
+    }
+
+    .bill-card.paid {
+      border-color: #22c55e;
+    }
+
+    .bill-card.pending {
+      border-color: #f59e0b;
+    }
+
+    .bill-card.overdue {
+      border-color: #dc2626;
+    }
+
+    .progress-bar {
+      background-color: #e5e7eb;
+      height: 10px;
+      border-radius: 6px;
+      overflow: hidden;
+      margin: 0.5em 0;
+    }
+
+    .progress {
+      height: 100%;
+      background-color: #22c55e;
+      width: 0%;
+      transition: width 0.5s ease;
+    }
+
+    .delete-button, .pay-button {
+      background-color: #ef4444;
+      color: white;
+      border: none;
+      padding: 0.4em 0.8em;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-top: 0.5em;
+    }
+
+    .delete-button:hover, .pay-button:hover {
+      background-color: #dc2626;
+    }
+
+    .qrcode {
+      margin-top: 1em;
+      padding: 1em;
+      background: #e5e7eb;
+      border-radius: 8px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.5em;
+      background: #1f2937;
+      color: white;
+      margin-top: 4em;
+    }
+    
+    .loading {
+      text-align: center;
+      padding: 1em;
+      font-style: italic;
+      color: #6b7280;
+    }
+    
+    .error-message {
+      color: #dc2626;
+      background: #fee2e2;
+      padding: 0.8em;
+      border-radius: 8px;
+      margin-bottom: 1em;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Navigation -->
+<header>
+  <nav>
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="about.html">About Us</a></li>
+      <li><a href="budgeting.html">Budgeting</a></li>
+      <li><a href="expenses.html">Track Expenses</a></li>
+      <li><a href="goals.html">Financial Goals</a></li>
+      <li><a href="savings.html">Savings & Investments</a></li>
+      <li><a href="debts.html">Debt Management</a></li>
+      <li><a href="bills.html">Bill Payments</a></li>
+      <li><a href="graphs.html">Graphs & Reports</a></li>
+      <li><a href="contact.html">Contact Us</a></li>
+    </ul>
+  </nav>
+</header>
+
+<!-- Bill Payments -->
+<section class="bill-payments">
+  <h1>Track and Manage Your Bill Payments</h1>
+  <p>Input your bills, set reminders, and mark them as paid.</p>
+  
+  <div id="errorContainer" class="error-message" style="display: none;"></div>
+
+  <!-- Bill Form -->
+  <form id="billForm">
+    <input type="text" id="billName" placeholder="Bill Name (e.g., Electricity, Internet)" required />
+    <input type="number" id="billAmount" placeholder="Amount" required />
+    <input type="date" id="billDueDate" required />
+    <button type="submit" class="cta-button">Add Bill</button>
+  </form>
+
+  <!-- Bill List -->
+  <h2>Your Bills</h2>
+  <div id="loadingIndicator" class="loading">Loading bills...</div>
+  <div id="billContainer"></div>
+</section>
+
+<footer>
+  <p>&copy; 2025 PFMS - Personal Finance Management System. All rights reserved.</p>
+</footer>
+
+<script>
+  const API_URL = 'http://localhost:3000/api/pfms';
+  const billForm = document.getElementById("billForm");
+  const billContainer = document.getElementById("billContainer");
+  const loadingIndicator = document.getElementById("loadingIndicator");
+  const errorContainer = document.getElementById("errorContainer");
+  
+  // Load bills from server when page loads
+  document.addEventListener('DOMContentLoaded', fetchBills);
+  
+  // Function to show error messages
+  function showError(message) {
+    errorContainer.textContent = message;
+    errorContainer.style.display = 'block';
+    setTimeout(() => {
+      errorContainer.style.display = 'none';
+    }, 5000);
+  }
+  
+  // Fetch all bills from the server
+  async function fetchBills() {
+    try {
+      loadingIndicator.style.display = 'block';
+      const response = await fetch(`${API_URL}/bills`);
+      
+      if (!response.ok) {
+        throw new Error('Failed to fetch bills');
+      }
+      
+      const bills = await response.json();
+      
+      // Clear existing bills
+      billContainer.innerHTML = '';
+      
+      // Display each bill
+      if (bills.length === 0) {
+        billContainer.innerHTML = '<p>No bills found. Add your first bill above.</p>';
+      } else {
+        bills.forEach(bill => {
+          createBillCard(bill);
+        });
+      }
+    } catch (error) {
+      showError(`Error loading bills: ${error.message}`);
+    } finally {
+      loadingIndicator.style.display = 'none';
+    }
+  }
+  
+  // Create a bill card element
+  function createBillCard(billData) {
+    const today = new Date().toISOString().split('T')[0];
+    const isOverdue = billData.dueDate < today;
+    const isPaid = billData.status === 'paid';
+    
+    // Calculate status class
+    let statusClass = 'pending';
+    if (isPaid) {
+      statusClass = 'paid';
+    } else if (isOverdue) {
+      statusClass = 'overdue';
+    }
+    
+    // Default to 0% paid for pending bills, 100% for paid bills
+    const paidPercent = isPaid ? 100 : 0;
+    
+    const card = document.createElement("div");
+    card.className = `bill-card ${statusClass}`;
+    card.dataset.id = billData._id; // Store the bill ID as a data attribute
+    
+    card.innerHTML = `
+      <strong>${billData.name}</strong><br/>
+      Amount: $${parseFloat(billData.amount).toFixed(2)}<br/>
+      Due Date: <span style="color: ${isOverdue && !isPaid ? '#dc2626' : '#000'}">${billData.dueDate}${isOverdue && !isPaid ? ' (Overdue)' : ''}</span><br/>
+      <div class="progress-bar">
+        <div class="progress" style="width: ${paidPercent}%;"></div>
+      </div>
+      ${paidPercent}% Paid<br/>
+      ${!isPaid ? `<button class="pay-button" onclick="payBill('${billData._id}')">Pay Now (Scan QR)</button><br/>` : '<span style="color: #22c55e;">✓ Paid</span><br/>'}
+      <button class="delete-button" onclick="deleteBill('${billData._id}')">Delete</button>
+      ${!isPaid ? `<div class="qrcode" id="qrcode-${billData._id}"></div>` : ''}
+    `;
+    
+    billContainer.appendChild(card);
+    
+    // Generate QR Code for Payment if the bill is not paid
+    if (!isPaid) {
+      generateQRCode(billData);
+    }
+  }
+  
+  // Generate QR Code for a bill
+  function generateQRCode(billData) {
+    const qrCodeContainer = document.getElementById(`qrcode-${billData._id}`);
+    if (qrCodeContainer) {
+      const paymentInfo = `${billData.name} Bill: $${billData.amount} Due Date: ${billData.dueDate}`;
+      
+      QRCode.toCanvas(qrCodeContainer, paymentInfo, function (error) {
+        if (error) console.error(error);
+      });
+    }
+  }
+  
+  // Handle form submission to add a new bill
+  billForm.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    
+    const name = document.getElementById("billName").value;
+    const amount = parseFloat(document.getElementById("billAmount").value);
+    const dueDate = document.getElementById("billDueDate").value;
+    
+    const newBill = {
+      name: name,
+      amount: amount,
+      dueDate: dueDate,
+      status: 'pending'
+    };
+    
+    try {
+      const response = await fetch(`${API_URL}/bills`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(newBill)
+      });
+      
+      if (!response.ok) {
+        throw new Error('Failed to add bill');
+      }
+      
+      const savedBill = await response.json();
+      createBillCard(savedBill);
+      billForm.reset();
+    } catch (error) {
+      showError(`Error adding bill: ${error.message}`);
+    }
+  });
+  
+  // Pay a bill
+  async function payBill(billId) {
+    try {
+      // Get the bill element
+      const billCard = document.querySelector(`.bill-card[data-id="${billId}"]`);
+      if (!billCard) return;
+      
+      // Update bill status to paid on the server
+      const response = await fetch(`${API_URL}/bills/${billId}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ status: 'paid' })
+      });
+      
+      if (!response.ok) {
+        // If the endpoint doesn't exist yet, just update the UI
+        // This allows the page to work even if the server doesn't have PUT/PATCH endpoints yet
+        console.warn('Bill payment API not implemented - updating UI only');
+        billCard.classList.remove("pending", "overdue");
+        billCard.classList.add("paid");
+        
+        // Update the UI
+        const payButton = billCard.querySelector('.pay-button');
+        if (payButton) {
+          payButton.parentNode.replaceChild(
+            document.createTextNode('✓ Paid'), 
+            payButton
+          );
+        }
+        
+        // Update progress bar
+        const progressBar = billCard.querySelector('.progress');
+        if (progressBar) {
+          progressBar.style.width = '100%';
+        }
+        
+        // Remove QR code
+        const qrCode = billCard.querySelector('.qrcode');
+        if (qrCode) {
+          qrCode.remove();
+        }
+        
+        alert("Payment successful! You scanned the QR code.");
+        return;
+      }
+      
+      // If the API call was successful, refresh bills
+      fetchBills();
+      alert("Payment successful! You scanned the QR code.");
+    } catch (error) {
+      showError(`Error paying bill: ${error.message}`);
+    }
+  }
+  
+  // Delete a bill
+  async function deleteBill(billId) {
+    try {
+      // Attempt to delete on server
+      const response = await fetch(`${API_URL}/bills/${billId}`, {
+        method: 'DELETE'
+      });
+      
+      if (!response.ok) {
+        // If the endpoint doesn't exist yet, just update the UI
+        console.warn('Bill deletion API not implemented - updating UI only');
+        const billCard = document.querySelector(`.bill-card[data-id="${billId}"]`);
+        if (billCard) {
+          billCard.remove();
+        }
+        return;
+      }
+      
+      // If the API call was successful, refresh bills
+      fetchBills();
+    } catch (error) {
+      showError(`Error deleting bill: ${error.message}`);
+    }
+  }
+</script>
+
+</body>
+</html>

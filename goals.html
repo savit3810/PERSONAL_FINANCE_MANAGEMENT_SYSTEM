@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Financial Goals - PFMS</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f9fafb;
+      margin: 0;
+      padding: 0;
+      color: #333;
+    }
+
+    header nav ul {
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      padding: 1em;
+      background: #0f172a;
+      margin: 0;
+    }
+
+    header nav ul li {
+      margin: 0 1em;
+    }
+
+    header nav ul li a {
+      color: white;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .financial-goals {
+      max-width: 900px;
+      margin: 3em auto;
+      background: #ffffff;
+      padding: 2em;
+      border-radius: 12px;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+    }
+
+    .financial-goals h1 {
+      font-size: 2em;
+      color: #1f2937;
+    }
+
+    form {
+      display: grid;
+      gap: 1em;
+      margin-top: 1em;
+    }
+
+    form input {
+      padding: 0.6em;
+      font-size: 1em;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+    }
+
+    .cta-button {
+      background: #3b82f6;
+      color: white;
+      padding: 0.7em 1.2em;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .goal-card {
+      background: #f1f5f9;
+      padding: 1em;
+      margin-top: 1em;
+      border-radius: 10px;
+      position: relative;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+      transition: transform 0.2s ease;
+    }
+
+    .goal-card:hover {
+      transform: scale(1.02);
+    }
+
+    .progress-bar {
+      height: 10px;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #e5e7eb;
+      margin-top: 0.5em;
+    }
+
+    .progress {
+      height: 100%;
+      transition: width 0.5s ease;
+    }
+
+    .goal-actions {
+      margin-top: 1em;
+    }
+
+    .goal-actions button {
+      margin-right: 0.5em;
+      padding: 0.4em 0.8em;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .edit-button {
+      background: #f59e0b;
+      color: white;
+    }
+
+    .delete-button {
+      background: #ef4444;
+      color: white;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1em;
+      background: #1e293b;
+      color: white;
+      margin-top: 4em;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <nav>
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="about.html">About Us</a></li>
+      <li><a href="budgeting.html">Budgeting</a></li>
+      <li><a href="expenses.html">Track Expenses</a></li>
+      <li><a href="goals.html">Financial Goals</a></li>
+      <li><a href="savings.html">Savings & Investments</a></li>
+      <li><a href="debts.html">Debt Management</a></li>
+      <li><a href="bills.html">Bill Payments</a></li>
+      <li><a href="graphs.html">Graphs & Reports</a></li>
+      <li><a href="contact.html">Contact Us</a></li>
+    </ul>
+  </nav>
+</header>
+
+<section class="financial-goals">
+  <h1>Set and Track Your Financial Goals</h1>
+  <p>Define your dreams and let PFMS help you reach them.</p>
+
+  <form id="goalForm">
+    <input type="text" id="goalName" placeholder="Goal Name (e.g., Buy a Car)" required />
+    <input type="number" id="goalAmount" placeholder="Target Amount (e.g., 10000)" required />
+    <input type="number" id="goalSavedAmount" placeholder="Amount Saved So Far" required />
+    <input type="date" id="goalDate" required />
+    <button type="submit" class="cta-button">Set Goal</button>
+  </form>
+
+  <div id="goalContainer"></div>
+</section>
+
+<footer>
+  <p>&copy; 2025 PFMS - Personal Finance Management System. All rights reserved.</p>
+</footer>
+
+<script>
+  const goalForm = document.getElementById('goalForm');
+  const goalContainer = document.getElementById('goalContainer');
+
+  goalForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+
+    const name = document.getElementById('goalName').value;
+    const target = parseFloat(document.getElementById('goalAmount').value);
+    const saved = parseFloat(document.getElementById('goalSavedAmount').value);
+    const date = document.getElementById('goalDate').value;
+
+    const progress = (saved / target) * 100;
+
+    const card = document.createElement('div');
+    card.className = 'goal-card';
+    card.innerHTML = `
+      <strong>${name}</strong><br/>
+      Target: $${target.toFixed(2)}<br/>
+      Saved: $${saved.toFixed(2)}<br/>
+      Target Date: ${date}<br/>
+      <div class="progress-bar">
+        <div class="progress" style="width: ${progress}%; background-color: ${progress < 50 ? '#f87171' : progress < 100 ? '#facc15' : '#4ade80'};"></div>
+      </div>
+      <span>${progress.toFixed(1)}% complete</span>
+      <div class="goal-actions">
+        <button class="edit-button" onclick="editGoal(this)">Edit</button>
+        <button class="delete-button" onclick="deleteGoal(this)">Delete</button>
+      </div>
+    `;
+
+    goalContainer.appendChild(card);
+    goalForm.reset();
+  });
+
+  function deleteGoal(button) {
+    const card = button.closest('.goal-card');
+    card.remove();
+  }
+
+  function editGoal(button) {
+    const card = button.closest('.goal-card');
+    const lines = card.innerText.split("\n");
+    document.getElementById('goalName').value = lines[0];
+    document.getElementById('goalAmount').value = parseFloat(lines[1].split('$')[1]);
+    document.getElementById('goalSavedAmount').value = parseFloat(lines[2].split('$')[1]);
+    document.getElementById('goalDate').value = lines[3].replace('Target Date: ', '');
+    card.remove();
+  }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block content %}
+    <section class="graphs-reports">
+        <h1>Financial Graphs & Reports</h1>
+        <p>Visualize your financial data through reports and charts.</p>
+
+        <canvas id="financialChart" width="400" height="200"></canvas>
+    </section>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const ctx = document.getElementById('financialChart').getContext('2d');
+            const financialChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: {{ labels|safe }},
+                    datasets: [{
+                        label: 'Financial Categories',
+                        data: {{ data|safe }},
+                        backgroundColor: ['rgba(0, 123, 255, 0.5)', 'rgba(40, 167, 69, 0.5)', 'rgba(220, 53, 69, 0.5)', 'rgba(255, 193, 7, 0.5)'],
+                        borderColor: ['rgb(0, 123, 255)', 'rgb(40, 167, 69)', 'rgb(220, 53, 69)', 'rgb(255, 193, 7)'],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+{% endblock %}

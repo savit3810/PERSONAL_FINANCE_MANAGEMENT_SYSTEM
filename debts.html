@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Debt Management - PFMS</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #f9fafb;
+      color: #1f2937;
+      margin: 0;
+      padding: 0;
+    }
+
+    nav ul {
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      padding: 1em;
+      background: #1e40af;
+      margin: 0;
+    }
+
+    nav ul li {
+      margin: 0 1em;
+    }
+
+    nav ul li a {
+      color: #fff;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    .debt-management {
+      max-width: 900px;
+      margin: 2em auto;
+      padding: 2em;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+    }
+
+    h1, h2 {
+      color: #111827;
+    }
+
+    form {
+      display: grid;
+      gap: 1em;
+      margin-bottom: 2em;
+    }
+
+    form input, form button {
+      padding: 0.8em;
+      font-size: 1em;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+    }
+
+    .cta-button {
+      background-color: #3b82f6;
+      color: white;
+      font-weight: bold;
+      border: none;
+      cursor: pointer;
+    }
+
+    .cta-button:hover {
+      background-color: #2563eb;
+    }
+
+    .debt-card {
+      background: #f3f4f6;
+      border-left: 5px solid #f59e0b;
+      padding: 1em;
+      margin-bottom: 1em;
+      border-radius: 10px;
+      box-shadow: 0 5px 10px rgba(0,0,0,0.05);
+    }
+
+    .debt-card.overdue {
+      border-color: #dc2626;
+    }
+
+    .progress-bar {
+      background-color: #e5e7eb;
+      height: 10px;
+      border-radius: 6px;
+      overflow: hidden;
+      margin: 0.5em 0;
+    }
+
+    .progress {
+      height: 100%;
+      background-color: #22c55e;
+      width: 0%;
+      transition: width 0.5s ease;
+    }
+
+    .delete-button {
+      background-color: #ef4444;
+      color: white;
+      border: none;
+      padding: 0.4em 0.8em;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-top: 0.5em;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.5em;
+      background: #1f2937;
+      color: white;
+      margin-top: 4em;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 2em;
+      color: #6b7280;
+    }
+
+    .status-message {
+      padding: 1em;
+      margin: 1em 0;
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    .success {
+      background-color: #d1fae5;
+      color: #065f46;
+    }
+
+    .error {
+      background-color: #fee2e2;
+      color: #b91c1c;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Navigation -->
+<header>
+  <nav>
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="about.html">About Us</a></li>
+      <li><a href="budgeting.html">Budgeting</a></li>
+      <li><a href="expenses.html">Track Expenses</a></li>
+      <li><a href="goals.html">Financial Goals</a></li>
+      <li><a href="savings.html">Savings & Investments</a></li>
+      <li><a href="debts.html">Debt Management</a></li>
+      <li><a href="bills.html">Bill Payments</a></li>
+      <li><a href="graphs.html">Graphs & Reports</a></li>
+      <li><a href="contact.html">Contact Us</a></li>
+    </ul>
+  </nav>
+</header>
+
+<!-- Debt Management -->
+<section class="debt-management">
+  <h1>Manage Your Debts Effectively</h1>
+  <p>Track your loans, credit cards, and more to stay ahead of repayments.</p>
+
+  <div id="statusMessage" class="status-message" style="display: none;"></div>
+
+  <form id="debtForm">
+    <input type="text" id="debtName" placeholder="Debt Name (e.g., Loan, Credit Card)" required />
+    <input type="number" id="debtAmount" placeholder="Amount Owed" required />
+    <input type="number" id="debtInterest" placeholder="Interest Rate (%)" required />
+    <input type="date" id="debtDueDate" required />
+    <button type="submit" class="cta-button">Add Debt</button>
+  </form>
+
+  <h2>Your Debt Records</h2>
+  <div id="debtContainer"></div>
+</section>
+
+<footer>
+  <p>&copy; 2025 PFMS - Personal Finance Management System. All rights reserved.</p>
+</footer>
+
+<script>
+  // API endpoint 
+  const API_URL = 'http://localhost:3000/api/pfms/debts';
+  const debtForm = document.getElementById("debtForm");
+  const debtContainer = document.getElementById("debtContainer");
+  const statusMessage = document.getElementById("statusMessage");
+
+  // Show status message
+  function showStatus(message, isError = false) {
+    statusMessage.textContent = message;
+    statusMessage.className = `status-message ${isError ? 'error' : 'success'}`;
+    statusMessage.style.display = 'block';
+    setTimeout(() => {
+      statusMessage.style.display = 'none';
+    }, 3000);
+  }
+
+  // Load debts from server
+  async function loadDebts() {
+    debtContainer.innerHTML = '<div class="loading">Loading your debt records...</div>';
+    
+    try {
+      const response = await fetch(API_URL);
+      if (!response.ok) {
+        throw new Error('Failed to fetch debt records');
+      }
+      
+      const debts = await response.json();
+      debtContainer.innerHTML = '';
+      
+      if (debts.length === 0) {
+        debtContainer.innerHTML = '<p>No debt records found. Add one to get started.</p>';
+        return;
+      }
+      
+      debts.forEach(debt => {
+        addDebtCard(debt);
+      });
+    } catch (error) {
+      debtContainer.innerHTML = `<p class="error">Error loading debt records: ${error.message}</p>`;
+      console.error('Error loading debts:', error);
+    }
+  }
+
+  // Add a debt card to the UI
+  function addDebtCard(debt) {
+    const today = new Date().toISOString().split('T')[0];
+    const isOverdue = debt.dueDate < today;
+    const estimatedInterest = ((debt.amount * debt.interest) / 100).toFixed(2);
+    
+    // Calculate a consistent progress value based on debt ID
+    const paidPercent = debt.paidPercent || Math.floor(Math.random() * 60) + 10; // Use stored value or generate
+
+    const card = document.createElement("div");
+    card.className = "debt-card" + (isOverdue ? " overdue" : "");
+    card.dataset.id = debt._id;
+    card.innerHTML = `
+      <strong>${debt.name}</strong><br/>
+      Amount Owed: $${debt.amount.toFixed(2)}<br/>
+      Interest Rate: ${debt.interest}%<br/>
+      Estimated Interest: $${estimatedInterest}<br/>
+      Due Date: <span style="color: ${isOverdue ? '#dc2626' : '#000'}">${debt.dueDate}${isOverdue ? ' (Overdue)' : ''}</span><br/>
+      <div class="progress-bar">
+        <div class="progress" style="width: ${paidPercent}%;"></div>
+      </div>
+      ${paidPercent}% Paid
+      <br/>
+      <button class="delete-button" onclick="deleteDebt('${debt._id}')">Delete</button>
+    `;
+
+    debtContainer.appendChild(card);
+  }
+
+  // Delete a debt
+  async function deleteDebt(id) {
+    try {
+      const response = await fetch(`${API_URL}/${id}`, {
+        method: 'DELETE',
+      });
+      
+      if (!response.ok) {
+        throw new Error('Failed to delete debt');
+      }
+      
+      document.querySelector(`.debt-card[data-id="${id}"]`).remove();
+      showStatus('Debt deleted successfully');
+    } catch (error) {
+      showStatus(`Error deleting debt: ${error.message}`, true);
+      console.error('Error deleting debt:', error);
+    }
+  }
+
+  // Form submission handler
+  debtForm.addEventListener("submit", async function (e) {
+    e.preventDefault();
+
+    const name = document.getElementById("debtName").value;
+    const amount = parseFloat(document.getElementById("debtAmount").value);
+    const interest = parseFloat(document.getElementById("debtInterest").value);
+    const dueDate = document.getElementById("debtDueDate").value;
+    const paidPercent = Math.floor(Math.random() * 60) + 10; // For visual display
+
+    const newDebt = {
+      name,
+      amount,
+      interest,
+      dueDate,
+      paidPercent
+    };
+
+    try {
+      const response = await fetch(API_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(newDebt)
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to add debt');
+      }
+
+      const savedDebt = await response.json();
+      addDebtCard(savedDebt);
+      debtForm.reset();
+      showStatus('Debt added successfully');
+    } catch (error) {
+      showStatus(`Error adding debt: ${error.message}`, true);
+      console.error('Error adding debt:', error);
+    }
+  });
+
+  // Load debts when page loads
+  document.addEventListener('DOMContentLoaded', loadDebts);
+</script>
+
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Finance Management System (PFMS)</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <header>
+        <nav>
+            <ul>
+                <li><a href="index.html">Home</a></li>
+                <li><a href="about.html">About Us</a></li>
+                <li><a href="budgeting.html">Budgeting</a></li>
+                <li><a href="expenses.html">Track Expenses</a></li>
+                <li><a href="goals.html">Financial Goals</a></li>
+                <li><a href="savings.html">Savings & Investments</a></li>
+                <li><a href="debts.html">Debt Management</a></li>
+                <li><a href="bills.html">Bill Payments</a></li>
+                <li><a href="graphs.html">Graphs & Reports</a></li>
+                <li><a href="contact.html">Contact Us</a></li>
+            </ul>
+        </nav>
+    </header>
+    <section class="hero">
+        <h1>Welcome to PFMS - Take Control of Your Finances</h1>
+        <p>Track your income, expenses, savings, investments, and set financial goals effortlessly.</p>
+        <a href="budgeting.html" class="cta-button">Start Budgeting</a>
+    </section>
+    <section class="features">
+        <div class="feature-box">
+            <img src="images/budgeting.png" alt="Budgeting">
+            <h3>Budgeting Tools</h3>
+            <p>Set up your monthly budgets and track your spending to save more.</p>
+        </div>
+        <div class="feature-box">
+            <img src="images/expenses.png" alt="Expenses Tracking">
+            <h3>Track Expenses</h3>
+            <p>Keep an eye on your expenses and categorize them for better tracking.</p>
+        </div>
+        <div class="feature-box">
+            <img src="images/goals.png" alt="Financial Goals">
+            <h3>Set Financial Goals</h3>
+            <p>Save for your future by setting and tracking your financial goals.</p>
+        </div>
+    </section>
+    <section class="graphs">
+        <h2>Your Financial Snapshot</h2>
+        <div class="graph-container">
+            <canvas id="financialChart"></canvas>
+        </div>
+
+        <script>
+            const ctx = document.getElementById('financialChart').getContext('2d');
+            const financialChart = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: ['Income', 'Expenses', 'Savings', 'Investments'],
+                    datasets: [{
+                        label: 'Financial Distribution',
+                        data: [5000, 3000, 1000, 500],
+                        backgroundColor: ['#28a745', '#dc3545', '#ffc107', '#17a2b8'],
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        },
+                        tooltip: {
+                            enabled: true
+                        }
+                    }
+                }
+            });
+        </script>
+    </section>
+    <footer>
+        <p>&copy; 2025 PFMS - Personal Finance Management System. All rights reserved.</p>
+    </footer>
+</body>
+</html>
